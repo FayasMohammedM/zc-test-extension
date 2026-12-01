@@ -28,14 +28,23 @@ A lightweight, **zero-dependency** (pure Vanilla JS/HTML/CSS) **Firefox Manifest
 └── LICENSE
 ```
 
-## Installation (Local Testing in Firefox)
+## Installation (Local Testing)
+
+### Firefox
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on...** and select `manifest.json`.
-3. Open any Zoho Creator form and use the floating **⚡ Fill Sample** bar, the per-field **⚡ Fill** buttons, the toolbar icon, or `Alt + Shift + F`.
 
-## Packaging & Publishing
-Run the packaging script to generate `dist/zc-sample-filler-firefox-v1.0.0.zip`:
+### Chrome / Edge / Brave / Opera / Vivaldi
+1. Run `.\package.ps1 -Target chrome` to generate `dist/chrome/`.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`, `opera://extensions`).
+3. Enable **Developer mode**, click **Load unpacked**, and select `dist/chrome/`.
+
+4. Open any Zoho Creator form and use the floating **⚡ Fill Sample** bar, the per-field **⚡ Fill** buttons, the toolbar icon, or `Alt + Shift + F`.
+
+## Packaging & Publishing (All Browsers)
+Run the packaging script to generate both **Firefox** and **Chromium** bundles:
 ```powershell
 .\package.ps1
 ```
-Then upload the generated `.zip` to **[addons.mozilla.org (AMO) Developer Hub](https://addons.mozilla.org/developers/)** (update `browser_specific_settings.gecko.id` in `manifest.json` to your own email/domain ID before submitting).
+- **Firefox Add-ons (AMO)**: Upload `dist/zc-sample-filler-firefox-v1.0.0.zip` at `https://addons.mozilla.org/developers/`.
+- **Chrome Web Store / Edge Add-ons**: Upload `dist/zc-sample-filler-chrome-v1.0.0.zip`.
