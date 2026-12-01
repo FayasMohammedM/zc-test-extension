@@ -1199,43 +1199,10 @@
     window.addEventListener('popstate', scheduleRefreshUI);
   }
 
-  /**
-   * Captures currently filled values on the page as a reusable Sample Set map (label -> value).
-   */
-  function captureSampleSet() {
-    const items = collectFields();
-    const captured = {};
-    for (const item of items) {
-      const { el, kind, label } = item;
-      if (!label) continue;
-      if (kind === 'checkbox') {
-        if (el.checked) captured[label] = 'true';
-      } else if (kind === 'radio') {
-        const group = el.name
-          ? Array.from(document.querySelectorAll(`input[type="radio"][name="${CSS.escape(el.name)}"]`))
-          : [el];
-        const checked = group.find((r) => r.checked);
-        if (checked) captured[label] = checked.value || 'true';
-      } else if (kind === 'richtext') {
-        const txt = el.textContent.trim();
-        if (txt) captured[label] = txt;
-      } else if (kind === 'custom-dropdown') {
-        const txt = (el.textContent || '').trim();
-        if (txt && !/^(-*\s*(select|choose|none|please select)\s*-*)$/.test(txt.toLowerCase())) {
-          captured[label] = txt;
-        }
-      } else if (el.value && el.value.trim()) {
-        captured[label] = el.value.trim();
-      }
-    }
-    return captured;
-  }
-
   global.ZCSampleFiller = {
     scanPage,
     fillPage,
     clearPage,
-    captureSampleSet,
     mountFloatingPill,
     unmountFloatingPill,
     mountFieldButtons,

@@ -12,7 +12,7 @@ A lightweight, **zero-dependency** (pure Vanilla JS/HTML/CSS) **Firefox Manifest
   - Detects **Required Fields Only (`*`)** including `mandatory` attributes and subform `<th>` headers.
 - **Country-Code-Aware Mobile Numbers**: Reads adjacent dial codes (`+91`, `+1`, `+44`, `+971`, `+65`, `+61`, etc.) and generates valid national numbers.
 - **Test Modes & Locales**: Switch between `Realistic`, `Minimal`, and `Boundary` modes across `US`, `IN`, and `UK` locales.
-- **Saved Sample Sets**: Snapshot a filled form once and replay it anytime (`chrome.storage.local`, 100% local—no external servers or tracking).
+- **100% Local**: All settings and per-field regex patterns are stored locally in `chrome.storage.local`—no external servers or tracking.
 
 ## Project Structure
 ```text

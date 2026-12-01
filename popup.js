@@ -12,13 +12,6 @@
   const cascadeCheck = document.getElementById('cascadeCheck');
   const floatingBtnCheck = document.getElementById('floatingBtnCheck');
   const fieldLevelCheck = document.getElementById('fieldLevelCheck');
-  const sampleSetNameInput = document.getElementById('sampleSetNameInput');
-  const saveSampleSetBtn = document.getElementById('saveSampleSetBtn');
-  const sampleSetSelect = document.getElementById('sampleSetSelect');
-  const applySampleSetBtn = document.getElementById('applySampleSetBtn');
-  const deleteSampleSetBtn = document.getElementById('deleteSampleSetBtn');
-  const overridesInput = document.getElementById('overridesInput');
-  const saveOverridesBtn = document.getElementById('saveOverridesBtn');
   const fieldCountBadge = document.getElementById('fieldCountBadge');
   const detectedSummaryCount = document.getElementById('detectedSummaryCount');
   const fieldsList = document.getElementById('fieldsList');
@@ -28,25 +21,6 @@
     statusMsg.textContent = text;
     statusMsg.classList.toggle('error', isError);
     statusMsg.classList.remove('hidden');
-  }
-
-  function parseOverrides(raw) {
-    const map = {};
-    (raw || '').split('\n').forEach((line) => {
-      const idx = line.indexOf('=');
-      if (idx > 0) {
-        const key = line.slice(0, idx).trim();
-        const val = line.slice(idx + 1).trim();
-        if (key) map[key] = val;
-      }
-    });
-    return map;
-  }
-
-  function serializeOverrides(map) {
-    return Object.entries(map || {})
-      .map(([k, v]) => `${k}=${v}`)
-      .join('\n');
   }
 
   async function getActiveTab() {
@@ -154,7 +128,7 @@
       conditionalCascade: cascadeCheck.checked,
       showFloatingButton: floatingBtnCheck.checked,
       fieldLevelMode: fieldLevelCheck.checked,
-      overrides: parseOverrides(overridesInput.value)
+      overrides: stored.overrides || {}
     };
   }
 
@@ -182,18 +156,6 @@
     }
   }
 
-  async function renderSampleSets(sets) {
-    const prev = sampleSetSelect.value;
-    sampleSetSelect.innerHTML = '<option value="">-- Select a saved set --</option>';
-    Object.keys(sets || {}).sort().forEach((name) => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = `${name} (${Object.keys(sets[name]).length} fields)`;
-      sampleSetSelect.appendChild(opt);
-    });
-    if (prev && sets && sets[prev]) sampleSetSelect.value = prev;
-  }
-
   async function loadSettings() {
     const stored = await chrome.storage.local.get({
       locale: 'US',
@@ -203,9 +165,7 @@
       fillOptional: true,
       conditionalCascade: true,
       showFloatingButton: true,
-      fieldLevelMode: true,
-      overrides: {},
-      sampleSets: {}
+      fieldLevelMode: true
     });
     localeSelect.value = stored.locale;
     testModeSelect.value = stored.testMode;
@@ -215,8 +175,6 @@
     cascadeCheck.checked = stored.conditionalCascade !== false;
     floatingBtnCheck.checked = stored.showFloatingButton !== false;
     fieldLevelCheck.checked = stored.fieldLevelMode !== false;
-    overridesInput.value = serializeOverrides(stored.overrides);
-    await renderSampleSets(stored.sampleSets);
   }
 
   fillBtn.addEventListener('click', async () => {
@@ -265,92 +223,6 @@
     } catch (err) {
       showStatus(`Clear failed: ${err.message}`, true);
     }
-  });
-
-  saveOverridesBtn.addEventListener('click', async () => {
-    await saveSettings();
-    showStatus('Custom field overrides saved.');
-  });
-
-  saveSampleSetBtn.addEventListener('click', async () => {
-    const name = sampleSetNameInput.value.trim();
-    if (!name) {
-      showStatus('Enter a name for the Sample Set first.', true);
-      return;
-    }
-    try {
-      const tab = await getActiveTab();
-      if (!tab || !tab.id) return;
-      await ensureScriptsInjected(tab.id);
-
-      const results = await chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        func: () => (window.ZCSampleFiller ? window.ZCSampleFiller.captureSampleSet() : {})
-      });
-
-      const merged = {};
-      results.forEach((r) => {
-        if (r.result) Object.assign(merged, r.result);
-      });
-
-      const count = Object.keys(merged).length;
-      if (count === 0) {
-        showStatus('No filled fields found on the page to capture.', true);
-        return;
-      }
-
-      const { sampleSets = {} } = await chrome.storage.local.get({ sampleSets: {} });
-      sampleSets[name] = merged;
-      await chrome.storage.local.set({ sampleSets });
-      await renderSampleSets(sampleSets);
-      sampleSetSelect.value = name;
-      sampleSetNameInput.value = '';
-      showStatus(`Saved "${name}" (${count} fields).`);
-    } catch (err) {
-      showStatus(`Save failed: ${err.message}`, true);
-    }
-  });
-
-  applySampleSetBtn.addEventListener('click', async () => {
-    const name = sampleSetSelect.value;
-    if (!name) {
-      showStatus('Select a saved Sample Set first.', true);
-      return;
-    }
-    try {
-      const { sampleSets = {} } = await chrome.storage.local.get({ sampleSets: {} });
-      const setData = sampleSets[name];
-      if (!setData) return;
-
-      const tab = await getActiveTab();
-      if (!tab || !tab.id) return;
-      await ensureScriptsInjected(tab.id);
-
-      const opts = await getOptions();
-      opts.overrides = Object.assign({}, opts.overrides, setData);
-      opts.overwrite = true;
-
-      const results = await chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        func: async (options) => (window.ZCSampleFiller ? await window.ZCSampleFiller.fillPage(options) : { filledCount: 0 }),
-        args: [opts]
-      });
-
-      const totalFilled = results.reduce((sum, r) => sum + ((r.result && r.result.filledCount) || 0), 0);
-      showStatus(`Applied "${name}" (${totalFilled} fields).`);
-    } catch (err) {
-      showStatus(`Apply failed: ${err.message}`, true);
-    }
-  });
-
-  deleteSampleSetBtn.addEventListener('click', async () => {
-    const name = sampleSetSelect.value;
-    if (!name) return;
-    const { sampleSets = {} } = await chrome.storage.local.get({ sampleSets: {} });
-    delete sampleSets[name];
-    await chrome.storage.local.set({ sampleSets });
-    await renderSampleSets(sampleSets);
-    showStatus(`Deleted Sample Set "${name}".`);
   });
 
   [localeSelect, testModeSelect, subformRowsSelect, overwriteCheck, requiredOnlyCheck, cascadeCheck, floatingBtnCheck, fieldLevelCheck].forEach((el) => {

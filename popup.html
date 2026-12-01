@@ -78,33 +78,10 @@
     </section>
 
     <details class="details-section">
-      <summary>Saved Sample Sets</summary>
-      <p class="hint">Capture a filled form once and replay it anytime.</p>
-      <div class="sample-set-row">
-        <input type="text" id="sampleSetNameInput" placeholder="Set name (e.g. Corporate UK)" />
-        <button id="saveSampleSetBtn" class="btn btn-small-inline">Save Form</button>
-      </div>
-      <div class="sample-set-row">
-        <select id="sampleSetSelect">
-          <option value="">-- Select a saved set --</option>
-        </select>
-        <button id="applySampleSetBtn" class="btn btn-small-inline">Apply</button>
-        <button id="deleteSampleSetBtn" class="btn btn-small-danger" title="Delete selected set">×</button>
-      </div>
-    </details>
-
-    <details class="details-section">
       <summary>Detected Fields (<span id="detectedSummaryCount">0</span>)</summary>
       <ul id="fieldsList" class="fields-list">
         <li class="empty">No fields detected yet.</li>
       </ul>
-    </details>
-
-    <details class="details-section">
-      <summary>Custom Field Overrides &amp; Regex</summary>
-      <p class="hint">One per line: <code>field_label=value</code> or <code>field_label=/regex/</code></p>
-      <textarea id="overridesInput" rows="3" placeholder="email=qa.tester@example.com&#10;code=/^ZC-[A-Z]{3}-\d{4}$/"></textarea>
-      <button id="saveOverridesBtn" class="btn btn-small">Save Overrides</button>
     </details>
 
     <footer class="footer">
