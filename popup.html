@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoho Creator Sample Data Filler</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">ZC</div>
+        <div>
+          <h1>ZC Sample Filler</h1>
+          <p class="subtitle">One-click test data for Creator forms</p>
+        </div>
+      </div>
+      <span id="fieldCountBadge" class="badge">Scanning…</span>
+    </header>
+
+    <div class="actions">
+      <button id="fillBtn" class="btn btn-primary">
+        <span>⚡ Fill Sample Data</span>
+      </button>
+      <button id="clearBtn" class="btn btn-secondary" title="Clear all form fields">
+        Clear
+      </button>
+    </div>
+
+    <div id="statusMsg" class="status hidden"></div>
+
+    <section class="card">
+      <div class="row">
+        <label for="localeSelect">Data Locale</label>
+        <select id="localeSelect">
+          <option value="US">United States (US)</option>
+          <option value="IN">India (IN)</option>
+          <option value="UK">United Kingdom (UK)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="testModeSelect">Test Mode</label>
+        <select id="testModeSelect">
+          <option value="realistic">Realistic Sample Data</option>
+          <option value="minimal">Minimal Valid Values</option>
+          <option value="boundary">Boundary / Long Text</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="subformRowsSelect">Subform Rows</label>
+        <select id="subformRowsSelect">
+          <option value="1">1 Row</option>
+          <option value="2">2 Rows</option>
+          <option value="3">3 Rows</option>
+        </select>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="requiredOnlyCheck" />
+        <span>Required fields only (*)</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="overwriteCheck" />
+        <span>Overwrite already filled fields</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="cascadeCheck" checked />
+        <span>Auto-fill conditional fields (2nd pass)</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="floatingBtnCheck" checked />
+        <span>Show quick-fill button on page</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="fieldLevelCheck" checked />
+        <span>Show field-level ⚡ buttons</span>
+      </label>
+    </section>
+
+    <details class="details-section">
+      <summary>Saved Sample Sets</summary>
+      <p class="hint">Capture a filled form once and replay it anytime.</p>
+      <div class="sample-set-row">
+        <input type="text" id="sampleSetNameInput" placeholder="Set name (e.g. Corporate UK)" />
+        <button id="saveSampleSetBtn" class="btn btn-small-inline">Save Form</button>
+      </div>
+      <div class="sample-set-row">
+        <select id="sampleSetSelect">
+          <option value="">-- Select a saved set --</option>
+        </select>
+        <button id="applySampleSetBtn" class="btn btn-small-inline">Apply</button>
+        <button id="deleteSampleSetBtn" class="btn btn-small-danger" title="Delete selected set">×</button>
+      </div>
+    </details>
+
+    <details class="details-section">
+      <summary>Detected Fields (<span id="detectedSummaryCount">0</span>)</summary>
+      <ul id="fieldsList" class="fields-list">
+        <li class="empty">No fields detected yet.</li>
+      </ul>
+    </details>
+
+    <details class="details-section">
+      <summary>Custom Field Overrides &amp; Regex</summary>
+      <p class="hint">One per line: <code>field_label=value</code> or <code>field_label=/regex/</code></p>
+      <textarea id="overridesInput" rows="3" placeholder="email=qa.tester@example.com&#10;code=/^ZC-[A-Z]{3}-\d{4}$/"></textarea>
+      <button id="saveOverridesBtn" class="btn btn-small">Save Overrides</button>
+    </details>
+
+    <footer class="footer">
+      <span>Shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></span>
+      <button id="rescanBtn" class="link-btn">Rescan page</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

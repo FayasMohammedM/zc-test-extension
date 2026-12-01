@@ -1,0 +1,15 @@
+# Build / package artifacts
+dist/
+*.zip
+*.xpi
+*.crx
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Optional local test artifacts
+node_modules/
+*.log
