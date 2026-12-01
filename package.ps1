@@ -11,7 +11,38 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+function New-ForwardSlashZip {
+  param(
+    [string]$SourceRoot,
+    [string[]]$RelativePaths,
+    [string]$DestinationZip
+  )
+  if (Test-Path $DestinationZip) { Remove-Item $DestinationZip -Force }
+  $absRoot = (Resolve-Path $SourceRoot).Path
+  $absZip = Join-Path (Resolve-Path (Split-Path $DestinationZip -Parent)).Path (Split-Path $DestinationZip -Leaf)
+  $zip = [System.IO.Compression.ZipFile]::Open($absZip, [System.IO.Compression.ZipArchiveMode]::Create)
+  try {
+    foreach ($rel in $RelativePaths) {
+      $full = Join-Path $absRoot $rel
+      if (Test-Path $full -PathType Container) {
+        Get-ChildItem -Path $full -Recurse -File | ForEach-Object {
+          $entryName = $_.FullName.Substring($absRoot.Length).TrimStart('\', '/').Replace('\', '/')
+          [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        }
+      } elseif (Test-Path $full -PathType Leaf) {
+        $entryName = $rel.TrimStart('\', '/').Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $full, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+      }
+    }
+  } finally {
+    $zip.Dispose()
+  }
+}
 
 $manifestRaw = Get-Content "manifest.json" -Raw
 $manifest = $manifestRaw | ConvertFrom-Json
@@ -29,8 +60,7 @@ $commonItems = @(
 
 if ($Target -eq "all" -or $Target -eq "firefox") {
   $ffZip = Join-Path $OutDir "zc-sample-filler-firefox-v$version.zip"
-  if (Test-Path $ffZip) { Remove-Item $ffZip -Force }
-  Compress-Archive -Path (@("manifest.json") + $commonItems) -DestinationPath $ffZip -CompressionLevel Optimal
+  New-ForwardSlashZip -SourceRoot "." -RelativePaths (@("manifest.json") + $commonItems) -DestinationZip $ffZip
   Write-Host "Packaged Firefox extension: $ffZip"
 }
 
@@ -53,7 +83,6 @@ if ($Target -eq "all" -or $Target -eq "chrome") {
   [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $chromeDir) "manifest.json"), $chromeJson, [System.Text.UTF8Encoding]::new($false))
 
   $chromeZip = Join-Path $OutDir "zc-sample-filler-chrome-v$version.zip"
-  if (Test-Path $chromeZip) { Remove-Item $chromeZip -Force }
-  Compress-Archive -Path (Join-Path $chromeDir "*") -DestinationPath $chromeZip -CompressionLevel Optimal
+  New-ForwardSlashZip -SourceRoot $chromeDir -RelativePaths (@("manifest.json") + $commonItems) -DestinationZip $chromeZip
   Write-Host "Packaged Chromium (Chrome/Edge/Brave/Opera) extension: $chromeZip (and unpacked at $chromeDir)"
 }
