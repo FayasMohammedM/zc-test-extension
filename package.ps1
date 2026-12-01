@@ -49,7 +49,8 @@ if ($Target -eq "all" -or $Target -eq "chrome") {
   $chromeManifest.background = [PSCustomObject]@{
     service_worker = "src/background.js"
   }
-  $chromeManifest | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $chromeDir "manifest.json") -Encoding UTF8
+  $chromeJson = $chromeManifest | ConvertTo-Json -Depth 10
+  [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $chromeDir) "manifest.json"), $chromeJson, [System.Text.UTF8Encoding]::new($false))
 
   $chromeZip = Join-Path $OutDir "zc-sample-filler-chrome-v$version.zip"
   if (Test-Path $chromeZip) { Remove-Item $chromeZip -Force }
