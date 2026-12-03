@@ -215,7 +215,7 @@
 
       const results = await chrome.scripting.executeScript({
         target: { tabId: tab.id, allFrames: true },
-        func: () => (window.ZCSampleFiller ? window.ZCSampleFiller.clearPage() : { clearedCount: 0 })
+        func: async () => (window.ZCSampleFiller ? await window.ZCSampleFiller.clearPage() : { clearedCount: 0 })
       });
 
       const totalCleared = results.reduce((sum, r) => sum + ((r.result && r.result.clearedCount) || 0), 0);

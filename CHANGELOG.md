@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0] - 2026-12-03
+### Added
+- **Field Lock (`🔒` / `🔓`)**: Per-field lock button next to `⚡ Fill` and `.*`. Locked fields are preserved and skipped during both **Fill Sample** and **Clear**.
+
 ## [1.0.1] - 2026-12-03
 ### Changed
 - Restricted `host_permissions` and `content_scripts` strictly to Zoho Creator domains (`creator.zoho.*`, `creatorapp.zoho.*`, `*.zohocreatorportal.*`, `creatorapp.zohopublic.*`) so it no longer runs on other Zoho apps (Mail, CRM, Books, Desk, etc.).

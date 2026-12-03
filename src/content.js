@@ -690,14 +690,21 @@
     return true;
   }
 
+  function getFieldKey(item) {
+    return (item.label || item.el.getAttribute('elname') || item.el.name || item.el.id || '').trim();
+  }
+
   async function fillPass(options, filledSet, sessionContext) {
     const overwrite = Boolean(options.overwrite);
     const fillOptional = options.fillOptional !== false;
+    const lockedFields = options.lockedFields || {};
     const items = collectFields();
     let count = 0;
 
     for (const item of items) {
       const { el, required, filled } = item;
+      const key = getFieldKey(item);
+      if (key && lockedFields[key]) continue;
       if (filledSet.has(el)) continue;
       if (!fillOptional && !required) continue;
       if (!overwrite && filled) continue;
@@ -710,6 +717,10 @@
   }
 
   async function fillPage(options = {}) {
+    if (!options.lockedFields && typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      const res = await chrome.storage.local.get({ lockedFields: {} });
+      options.lockedFields = res.lockedFields || {};
+    }
     await ensureEmptySubformRows(options.subformRows || 1);
 
     const filledSet = new Set();
@@ -734,12 +745,19 @@
     };
   }
 
-  function clearPage() {
+  async function clearPage() {
+    let lockedFields = {};
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      const res = await chrome.storage.local.get({ lockedFields: {} });
+      lockedFields = res.lockedFields || {};
+    }
     const items = collectFields();
     let clearedCount = 0;
 
     for (const item of items) {
       const { el, kind } = item;
+      const key = getFieldKey(item);
+      if (key && lockedFields[key]) continue;
       if (kind === 'checkbox') {
         if (el.checked) {
           el.checked = false;
@@ -866,6 +884,26 @@
         background: #f5f3ff;
         border-color: #a78bfa;
       }
+      .zc-field-lock-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 5px;
+        font-size: 10px;
+        line-height: 1.3;
+        color: #64748b;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .zc-field-lock-btn:hover,
+      .zc-field-lock-btn.locked {
+        color: #b45309;
+        background: #fef3c7;
+        border-color: #fcd34d;
+      }
       .zc-regex-popover {
         position: fixed;
         z-index: 2147483647;
@@ -989,9 +1027,9 @@
     clearPillBtn.className = 'zc-pill-clear';
     clearPillBtn.textContent = 'Clear';
     clearPillBtn.title = 'Clear all form fields';
-    clearPillBtn.addEventListener('click', (e) => {
+    clearPillBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      clearPage();
+      await clearPage();
     });
 
     const closeBtn = document.createElement('span');
@@ -1125,7 +1163,7 @@
   function mountFieldButtons(preScannedItems) {
     injectButtonStyles();
     const items = preScannedItems || collectFields();
-    const applyForEach = (savedOverrides) => {
+    const applyForEach = (savedOverrides, lockedFields) => {
       items.forEach((item) => {
         const { el, label } = item;
         const anchorContainer = el.closest('.zc-field, .zc-form-field, .form-group, .zc-row, td') || el.parentElement;
@@ -1136,8 +1174,9 @@
         const checkScope = hasSeparateLabel ? labelEl.parentElement : el.parentElement;
         if (!checkScope || checkScope.querySelector('.zc-field-fill-group')) return;
 
-        const fieldKey = (label || el.getAttribute('elname') || el.name || el.id || '').trim();
+        const fieldKey = getFieldKey(item);
         const hasRegex = Boolean(savedOverrides && savedOverrides[fieldKey]);
+        let isLocked = Boolean(lockedFields && lockedFields[fieldKey]);
 
         const group = document.createElement('span');
         group.className = 'zc-field-fill-group';
@@ -1154,6 +1193,14 @@
         regexBtn.textContent = '.*';
         regexBtn.title = `Set regex pattern for "${label}"`;
 
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = `zc-field-lock-btn${isLocked ? ' locked' : ''}`;
+        lockBtn.textContent = isLocked ? '🔒' : '🔓';
+        lockBtn.title = isLocked
+          ? `Locked: "${label}" is skipped by Fill & Clear (click to unlock)`
+          : `Lock "${label}" so Fill & Clear skip it`;
+
         const stopAll = (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -1162,6 +1209,7 @@
 
         btn.addEventListener('mousedown', stopAll);
         regexBtn.addEventListener('mousedown', stopAll);
+        lockBtn.addEventListener('mousedown', stopAll);
 
         btn.addEventListener('click', async (e) => {
           stopAll(e);
@@ -1188,7 +1236,24 @@
           });
         });
 
-        group.append(btn, regexBtn);
+        lockBtn.addEventListener('click', async (e) => {
+          stopAll(e);
+          isLocked = !isLocked;
+          lockBtn.classList.toggle('locked', isLocked);
+          lockBtn.textContent = isLocked ? '🔒' : '🔓';
+          lockBtn.title = isLocked
+            ? `Locked: "${label}" is skipped by Fill & Clear (click to unlock)`
+            : `Lock "${label}" so Fill & Clear skip it`;
+          if (fieldKey && typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+            const { lockedFields: cur = {} } = await chrome.storage.local.get({ lockedFields: {} });
+            if (isLocked) cur[fieldKey] = true;
+            else delete cur[fieldKey];
+            await chrome.storage.local.set({ lockedFields: cur });
+          }
+          showToast(isLocked ? `Locked "${label}"` : `Unlocked "${label}"`);
+        });
+
+        group.append(btn, regexBtn, lockBtn);
 
         if (hasSeparateLabel) {
           labelEl.insertAdjacentElement('afterend', group);
@@ -1201,9 +1266,11 @@
     };
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get({ overrides: {} }, (res) => applyForEach(res.overrides || {}));
+      chrome.storage.local.get({ overrides: {}, lockedFields: {} }, (res) =>
+        applyForEach(res.overrides || {}, res.lockedFields || {})
+      );
     } else {
-      applyForEach({});
+      applyForEach({}, {});
     }
   }
 

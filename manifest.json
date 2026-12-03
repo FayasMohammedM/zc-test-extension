@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zoho Creator Sample Data Filler",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Fayas Mohammed <fayasmohammedm.tech@gmail.com>",
   "description": "Reads any Zoho Creator form page and fills all fields with realistic sample test data in a single click.",
   "browser_specific_settings": {
