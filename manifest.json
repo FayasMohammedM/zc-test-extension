@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zoho Creator Sample Data Filler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Fayas Mohammed <fayasmohammedm.tech@gmail.com>",
   "description": "Reads any Zoho Creator form page and fills all fields with realistic sample test data in a single click.",
   "browser_specific_settings": {
@@ -21,19 +21,26 @@
     "storage"
   ],
   "host_permissions": [
-    "*://*.zoho.com/*",
-    "*://*.zoho.in/*",
-    "*://*.zoho.eu/*",
-    "*://*.zoho.com.au/*",
-    "*://*.zoho.jp/*",
-    "*://*.zoho.ca/*",
-    "*://*.zoho.uk/*",
+    "*://creator.zoho.com/*",
+    "*://creator.zoho.in/*",
+    "*://creator.zoho.eu/*",
+    "*://creator.zoho.com.au/*",
+    "*://creator.zoho.jp/*",
+    "*://creator.zoho.ca/*",
+    "*://creator.zoho.uk/*",
+    "*://creatorapp.zoho.com/*",
+    "*://creatorapp.zoho.in/*",
+    "*://creatorapp.zoho.eu/*",
+    "*://creatorapp.zoho.com.au/*",
+    "*://creatorapp.zoho.jp/*",
+    "*://creatorapp.zoho.ca/*",
+    "*://creatorapp.zoho.uk/*",
     "*://*.zohocreatorportal.com/*",
     "*://*.zohocreatorportal.in/*",
     "*://*.zohocreatorportal.eu/*",
-    "*://*.zohopublic.com/*",
-    "*://*.zohopublic.in/*",
-    "*://*.zohopublic.eu/*"
+    "*://creatorapp.zohopublic.com/*",
+    "*://creatorapp.zohopublic.in/*",
+    "*://creatorapp.zohopublic.eu/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -52,19 +59,26 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.zoho.com/*",
-        "*://*.zoho.in/*",
-        "*://*.zoho.eu/*",
-        "*://*.zoho.com.au/*",
-        "*://*.zoho.jp/*",
-        "*://*.zoho.ca/*",
-        "*://*.zoho.uk/*",
+        "*://creator.zoho.com/*",
+        "*://creator.zoho.in/*",
+        "*://creator.zoho.eu/*",
+        "*://creator.zoho.com.au/*",
+        "*://creator.zoho.jp/*",
+        "*://creator.zoho.ca/*",
+        "*://creator.zoho.uk/*",
+        "*://creatorapp.zoho.com/*",
+        "*://creatorapp.zoho.in/*",
+        "*://creatorapp.zoho.eu/*",
+        "*://creatorapp.zoho.com.au/*",
+        "*://creatorapp.zoho.jp/*",
+        "*://creatorapp.zoho.ca/*",
+        "*://creatorapp.zoho.uk/*",
         "*://*.zohocreatorportal.com/*",
         "*://*.zohocreatorportal.in/*",
         "*://*.zohocreatorportal.eu/*",
-        "*://*.zohopublic.com/*",
-        "*://*.zohopublic.in/*",
-        "*://*.zohopublic.eu/*"
+        "*://creatorapp.zohopublic.com/*",
+        "*://creatorapp.zohopublic.in/*",
+        "*://creatorapp.zohopublic.eu/*"
       ],
       "js": [
         "src/generators.js",

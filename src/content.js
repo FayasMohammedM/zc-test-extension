@@ -43,6 +43,37 @@
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  /**
+   * Returns true only when the current page/frame is a Zoho Creator Form
+   * (excludes Reports, Dashboards, App Builder, and non-Creator Zoho apps).
+   */
+  function isZohoCreatorFormContext() {
+    const href = window.location.href || '';
+    const hash = window.location.hash || '';
+    const host = window.location.hostname || '';
+
+    const isCreatorHost =
+      /^(creator|creatorapp)\.(zoho|zohopublic)\./i.test(host) ||
+      /\.zohocreatorportal\./i.test(host);
+
+    // Check explicit Creator Form DOM markers
+    const hasFormDom = Boolean(
+      document.querySelector(
+        '.zc-form-container, .zc-form, [elname="zc-form"], [elname="formContainer"], form[elname], [formlinkname], .zc-field[fieldtype], [data-fieldtype]'
+      )
+    );
+
+    // Check URL/hash form indicators (SPA #Form:, permalink /form/, /form-perma/)
+    const hasFormUrl =
+      /#Form:/i.test(hash) ||
+      /\/(form|form-perma)\//i.test(href) ||
+      /[?&]formLinkName=/i.test(href);
+
+    if (hasFormDom) return true;
+    if (isCreatorHost && hasFormUrl) return true;
+    return false;
+  }
+
   function isVisible(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.disabled || el.readOnly) return false;
@@ -367,6 +398,7 @@
   }
 
   function collectFields() {
+    if (!isZohoCreatorFormContext()) return [];
     const candidates = document.querySelectorAll(
       'input, textarea, select, [contenteditable="true"], .select2-selection, .select2-choice, .zc-dropdown-btn, .zc-lookup-container, [role="combobox"], [aria-haspopup="listbox"], lyte-dropdown'
     );
@@ -1185,6 +1217,11 @@
     const scheduleRefreshUI = () => {
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
+        if (!isZohoCreatorFormContext()) {
+          unmountFloatingPill();
+          unmountFieldButtons();
+          return;
+        }
         chrome.storage.local.get({ showFloatingButton: true, fieldLevelMode: true }, (res) => {
           if (!res.showFloatingButton && !res.fieldLevelMode) return;
           const items = collectFields();

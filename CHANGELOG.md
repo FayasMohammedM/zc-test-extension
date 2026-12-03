@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12-03
+### Changed
+- Restricted `host_permissions` and `content_scripts` strictly to Zoho Creator domains (`creator.zoho.*`, `creatorapp.zoho.*`, `*.zohocreatorportal.*`, `creatorapp.zohopublic.*`) so it no longer runs on other Zoho apps (Mail, CRM, Books, Desk, etc.).
+- Added `isZohoCreatorFormContext()` so the extension only activates on Zoho Creator **Forms** (and automatically hides its UI when navigating to Reports, Pages, or Dashboards).
+
 ## [1.0.0] - 2026-11-30
 ### Added
 - Firefox Manifest V3 browser extension with zero external JS dependencies (pure Vanilla JS, HTML, CSS).
